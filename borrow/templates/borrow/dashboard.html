@@ -1,0 +1,142 @@
+{% extends "borrow/base.html" %}
+
+{% block title %}Borrow Dashboard{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-top">
+        <div>
+            <p class="eyebrow">Smart Borrowing & Tracking</p>
+            <h1>Borrow Dashboard</h1>
+            <p>Track active borrowers, due dates, overdue items, and returned history from one clear workspace. Today: {{ today }}</p>
+        </div>
+        <div class="hero-actions">
+            <a class="button primary" href="{% url 'add_borrow' %}">Add Borrow Record</a>
+            <a class="button secondary" href="{% url 'history' %}">View History</a>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="analytics-grid">
+        <div class="metric-card">
+            <div class="metric-label">Total Borrowed Items</div>
+            <div class="metric-value">{{ analytics.total_borrowed }}</div>
+            <div class="metric-note">All records created in the system.</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Active Borrowers</div>
+            <div class="metric-value">{{ analytics.active_count }}</div>
+            <div class="metric-note">Currently out and not yet returned.</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Overdue Count</div>
+            <div class="metric-value">{{ analytics.overdue_count }}</div>
+            <div class="metric-note">Needs follow-up right away.</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Due Today</div>
+            <div class="metric-value">{{ analytics.due_today_count }}</div>
+            <div class="metric-note">Worth reminding before the day ends.</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Most Borrowed Item</div>
+            <div class="metric-value">{{ analytics.most_borrowed_item }}</div>
+            <div class="metric-note">Most frequent item across all records.</div>
+        </div>
+    </div>
+</section>
+
+<section class="section panel">
+    <div class="section-head">
+        <div>
+            <h2 class="section-title">Active Borrow Records</h2>
+            <p class="section-copy">Open records with live due-date tracking and status highlights.</p>
+        </div>
+    </div>
+    {% if not database_ready %}
+        <div class="notice warning">
+            The borrow table has not been created yet. Run <strong>python manage.py migrate</strong> after stopping the server.
+        </div>
+    {% endif %}
+    {% if records %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Student ID</th>
+                        <th>Item</th>
+                        <th>Borrowed On</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th>Logged</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                        <tr class="{% if record.status == 'Overdue' %}row-overdue{% endif %}">
+                            <td><a class="student-link" href="{% url 'student_detail' record.id %}">{{ record.student_name }}</a></td>
+                            <td>{{ record.student_id }}</td>
+                            <td>{{ record.item }}</td>
+                            <td>{{ record.borrowed_on }}</td>
+                            <td>{{ record.due_date }}</td>
+                            <td>
+                                <span class="status-badge {% if record.status == 'Overdue' %}status-overdue{% elif record.status == 'Due Today' %}status-due-today{% else %}status-active{% endif %}">
+                                    {{ record.status }}
+                                </span>
+                            </td>
+                            <td>{{ record.date_borrowed }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <strong>No borrow records yet.</strong>
+            Start by adding the first borrowed item to populate the dashboard.
+        </div>
+    {% endif %}
+</section>
+
+<section class="section panel">
+    <div class="section-head">
+        <div>
+            <h2 class="section-title">Recently Returned</h2>
+            <p class="section-copy">A quick view of the latest items moved into history.</p>
+        </div>
+    </div>
+    {% if history_records %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Student ID</th>
+                        <th>Item</th>
+                        <th>Due Date</th>
+                        <th>Returned At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in history_records %}
+                        <tr>
+                            <td><a class="student-link" href="{% url 'student_detail' record.id %}">{{ record.student_name }}</a></td>
+                            <td>{{ record.student_id }}</td>
+                            <td>{{ record.item }}</td>
+                            <td>{{ record.due_date }}</td>
+                            <td>{{ record.returned_at }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <strong>No returned records yet.</strong>
+            When an item is marked as returned, it will appear here.
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

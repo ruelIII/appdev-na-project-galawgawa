@@ -1,0 +1,56 @@
+{% extends "borrow/base.html" %}
+
+{% block title %}Borrow History{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-top">
+        <div>
+            <p class="eyebrow">Archive</p>
+            <h1>Borrow History</h1>
+            <p>Review completed borrowing activity, returned items, and past timelines in one clean archive.</p>
+        </div>
+        <div class="hero-actions">
+            <a class="button secondary" href="{% url 'dashboard' %}">Back to Dashboard</a>
+        </div>
+    </div>
+</section>
+
+<section class="panel">
+    {% if records %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Student ID</th>
+                        <th>Email</th>
+                        <th>Item</th>
+                        <th>Borrowed On</th>
+                        <th>Due Date</th>
+                        <th>Returned At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                        <tr>
+                            <td><a class="student-link" href="{% url 'student_detail' record.id %}">{{ record.student_name }}</a></td>
+                            <td>{{ record.student_id }}</td>
+                            <td>{{ record.email }}</td>
+                            <td>{{ record.item }}</td>
+                            <td>{{ record.borrowed_on }}</td>
+                            <td>{{ record.due_date }}</td>
+                            <td>{{ record.returned_at }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <strong>No history records yet.</strong>
+            Returned items will appear here once records are completed.
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

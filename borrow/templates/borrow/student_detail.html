@@ -1,0 +1,82 @@
+{% extends "borrow/base.html" %}
+
+{% block title %}Student Details{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-top">
+        <div>
+            <p class="eyebrow">Record Details</p>
+            <h1>{{ record.student_name }}</h1>
+            <p>Review the full borrowing timeline, current status, and return action for this student record.</p>
+        </div>
+        <div class="hero-actions">
+            <span class="status-badge {% if record.is_returned %}status-returned{% elif record.status == 'Overdue' %}status-overdue{% elif record.status == 'Due Today' %}status-due-today{% else %}status-active{% endif %}">
+                {% if record.is_returned %}Returned{% else %}{{ record.status }}{% endif %}
+            </span>
+        </div>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="detail-grid">
+        <div class="detail-card">
+            <div class="detail-label">Student Name</div>
+            <div class="detail-value">{{ record.student_name }}</div>
+        </div>
+        <div class="detail-card">
+            <div class="detail-label">Student ID</div>
+            <div class="detail-value">{{ record.student_id }}</div>
+        </div>
+        <div class="detail-card">
+            <div class="detail-label">Email</div>
+            <div class="detail-value">{{ record.email }}</div>
+        </div>
+        <div class="detail-card">
+            <div class="detail-label">Item</div>
+            <div class="detail-value">{{ record.item }}</div>
+        </div>
+        <div class="detail-card">
+            <div class="detail-label">Borrowed On</div>
+            <div class="detail-value">{{ record.borrowed_on }}</div>
+        </div>
+        <div class="detail-card">
+            <div class="detail-label">Duration</div>
+            <div class="detail-value">{{ record.duration_days }} day{{ record.duration_days|pluralize }}</div>
+        </div>
+        <div class="detail-card">
+            <div class="detail-label">Due Date</div>
+            <div class="detail-value">{{ record.due_date }}</div>
+        </div>
+        <div class="detail-card">
+            <div class="detail-label">Logged In System</div>
+            <div class="detail-value">{{ record.date_borrowed }}</div>
+        </div>
+    </div>
+
+    {% if record.is_returned %}
+        <div class="message success" style="margin-top: 20px;">
+            Item returned on {{ record.returned_at }}. This record is now in history.
+        </div>
+    {% elif record.status == 'Overdue' %}
+        <div class="message error" style="margin-top: 20px;">
+            This item is overdue. An overdue email notification has been prepared for this borrower.
+        </div>
+    {% elif record.status == 'Due Today' %}
+        <div class="message warning" style="margin-top: 20px;">
+            This item is due today.
+        </div>
+    {% endif %}
+
+    <div class="actions-row" style="margin-top: 24px;">
+        {% if not record.is_returned %}
+            <form method="post">
+                {% csrf_token %}
+                <button class="primary" type="submit">Mark Item Returned</button>
+            </form>
+        {% endif %}
+        <a class="button-inline ghost" href="{% url 'dashboard' %}">Back to Dashboard</a>
+        <a class="button-inline ghost" href="{% url 'history' %}">View History</a>
+    </div>
+</section>
+{% endblock %}
